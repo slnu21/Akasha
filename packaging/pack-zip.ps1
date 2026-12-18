@@ -14,6 +14,15 @@ $cargoVer = (Select-String -Path "$repo\Cargo.toml" -Pattern '^version\s*=\s*"(.
 if ($tauriVer -ne $ver -or $cargoVer -ne $ver) { throw "버전 불일치: package.json $ver · tauri.conf.json $tauriVer · Cargo.toml $cargoVer" }
 
 if (-not $NoBuild) {
+    # 실행 파일에 빌드 경로(패닉 위치 등)가 박히므로 사용자 이름이 든 경로를 지운다 — 홈 → ~, 레지스트리·저장소는 짧은 이름으로.
+    # 뒤에 적은 것이 우선한다. 공백이 있는 경로도 깨지지 않게 CARGO_ENCODED_RUSTFLAGS(구분자 0x1f).
+    $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
+    $env:CARGO_ENCODED_RUSTFLAGS = @(
+        "--remap-path-prefix=$env:USERPROFILE=~",
+        "--remap-path-prefix=$cargoHome\registry\src=/cargo/registry/src",
+        "--remap-path-prefix=$cargoHome\git\checkouts=/cargo/git",
+        "--remap-path-prefix=$repo=/akasha"
+    ) -join [char]0x1f
     Push-Location $repo
     try {
         cargo build --release -p akasha-cli
@@ -61,6 +70,9 @@ try {
     foreach ($exe in 'akasha.exe', 'akasha-app.exe') {
         $ascii = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$check\$exe"))
         if ($ascii -match '(?i)vcruntime140\.dll') { throw "$exe 가 vcruntime140.dll 에 의존 — VC++ 재배포 패키지 없는 PC에서 안 뜬다" }
+        # 빌드한 PC 의 홈 경로(사용자 이름)가 남았으면 배포하지 않는다 — -NoBuild 로 경로 정리 없이 만든 실행 파일이면 여기서 걸린다
+        $homeHits = [regex]::Matches($ascii, [regex]::Escape($env:USERPROFILE), 'IgnoreCase').Count
+        if ($homeHits) { throw "$exe 에 빌드 PC 의 홈 경로가 $homeHits 곳 남아 있다 — -NoBuild 없이 다시 실행" }
     }
     # 빈 홈: 설정이 없으면 selftest 는 1 과 함께 「설정 필요」 안내(창 없이)
     $home2 = Join-Path $check 'emptyhome'

@@ -8,7 +8,7 @@ Akasha 는 이 PC의 프로젝트 지도와, Claude Code 세션들이 메모리�
 Claude Code 세션에 자동으로 들어갑니다. 인터넷에 접속하지 않고, 이 PC의 파일만 읽습니다.
 
 필요한 것
-  - Windows 10/11 64비트
+  - Windows 64비트 (Windows 11 에서 확인, Windows 10 은 아직 확인 못함)
   - Microsoft Edge WebView2 런타임 (Windows 11 은 기본 포함. Windows 10 에서 창이
     뜨지 않으면 Microsoft 에서 "WebView2 Runtime" 을 설치)
   - Claude Code (규칙을 세션에 넣고, 교훈을 모으는 재료가 Claude Code 의 메모리입니다)
@@ -53,7 +53,7 @@ sessions left in their memories across repositories. Rules you approve are added
 to every Claude Code session on this PC. It works offline and only reads local files.
 
 Requirements
-  - Windows 10/11 64-bit
+  - Windows 64-bit (tested on Windows 11; Windows 10 not yet verified)
   - Microsoft Edge WebView2 Runtime (built into Windows 11; on Windows 10, install
     "WebView2 Runtime" from Microsoft if the window does not open)
   - Claude Code
