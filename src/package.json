@@ -10,6 +10,7 @@
     "test": "vitest run",
     "e2e": "node e2e/run.mjs",
     "notices": "node scripts/notices.mjs",
+    "screenshots": "node e2e/screenshots.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
