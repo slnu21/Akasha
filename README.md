@@ -2,6 +2,8 @@
 
 # Akasha
 
+[![Release](https://img.shields.io/github/v/release/slnu21/Akasha?label=release)](https://github.com/slnu21/Akasha/releases/latest) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE) ![Windows](https://img.shields.io/badge/platform-Windows-0078d4) ![Offline](https://img.shields.io/badge/offline-local--first-2ea44f) [![Claude Code](https://img.shields.io/badge/for-Claude%20Code-d97757)](https://claude.com/claude-code)
+
 내 컴퓨터와 내 결정의 온톨로지 — 프로젝트 지도 · 공통 규칙 · 결정 · 모범 사례를 한 곳에서 보고, 에이전트와 함께 키워 가는 로컬 앱<br>*An ontology of my machine and my decisions — project map, shared rules, decisions and exemplars, grown together with coding agents. Local-first.*
 
 <img src="assets/screenshots/map.png" alt="Akasha 프로젝트 지도 — 가운데 공통 규칙, 둘레에 프로젝트와 메모리가 시간순 나이테로 놓인다 / Akasha project map" width="900">
@@ -16,8 +18,8 @@
 
 ## 시작하기
 
-- **요구사항:** Windows 10/11 64비트 · WebView2 런타임(Windows 11 기본) · Claude Code
-- **설치:** `akasha-<버전>-win-x64.zip`을 원하는 폴더에 풀고 `akasha-app.exe`를 실행한다(`akasha.exe`와 같은 폴더에). 서명 없는 시범판이라 SmartScreen 경고가 뜨면 [추가 정보] → [실행].
+- **요구사항:** Windows 64비트(Windows 11 에서 확인 · Windows 10 은 아직 확인 못함) · WebView2 런타임(Windows 11 기본) · Claude Code
+- **설치:** [Releases](https://github.com/slnu21/Akasha/releases/latest)에서 `akasha-<버전>-win-x64.zip`을 받아 원하는 폴더에 풀고 `akasha-app.exe`를 실행한다(`akasha.exe`와 같은 폴더에). 서명 없는 시범판이라 SmartScreen 경고가 뜨면 [추가 정보] → [실행].
 - **첫 실행:** ① 프로젝트가 있는 폴더 고르기(git 저장소가 바로 아래에 있는 폴더를 찾아 미리 골라 둔다) ② Claude Code에 연결(무엇이 바뀌는지 먼저 보여 주고, 전역 CLAUDE.md는 백업 후 표식 블록 하나만 더한다).
 - **데이터 위치:** `%USERPROFILE%\.claude\akasha\knowledge`. Claude Code 메모리(`~/.claude/projects`)는 읽기만 한다. 오프라인 — 밖으로 보내는 것이 없다.
 - **PC 옮기기:** 옛 PC 앱의 규칙 목록 → 「내보내기」(승인한 전역 규칙만, `Downloads`에 파일 하나) → 새 PC의 첫 실행 마법사나 규칙 목록 → 「가져오기」. 근거 메모리·프로젝트 연결은 옮기지 않고, 글 속의 옛 홈 경로는 `~`로 바뀐다.
@@ -64,8 +66,8 @@ Rules learned across projects end up scattered per session and folder, so it is 
 
 ## Getting started
 
-- **Requirements:** Windows 10/11 64-bit · WebView2 Runtime (built into Windows 11) · Claude Code
-- **Install:** unzip `akasha-<version>-win-x64.zip` anywhere and run `akasha-app.exe` (keep `akasha.exe` next to it). The trial build is unsigned: on the SmartScreen prompt choose [More info] → [Run anyway].
+- **Requirements:** Windows 64-bit (tested on Windows 11; Windows 10 not yet verified) · WebView2 Runtime (built into Windows 11) · Claude Code
+- **Install:** download `akasha-<version>-win-x64.zip` from [Releases](https://github.com/slnu21/Akasha/releases/latest), unzip it anywhere and run `akasha-app.exe` (keep `akasha.exe` next to it). The trial build is unsigned: on the SmartScreen prompt choose [More info] → [Run anyway].
 - **First run:** ① pick the folders that hold your git repositories (pre-selected for you) ② connect to Claude Code (shows what will change first; the global CLAUDE.md is backed up and gets one marked block).
 - **Data:** `%USERPROFILE%\.claude\akasha\knowledge`. Claude Code memories (`~/.claude/projects`) are only read. Offline — nothing leaves the PC.
 - **Moving to a new PC:** on the old PC, rule list → "Export" (approved global rules only, one file in `Downloads`); on the new PC, "Import" in the first-run wizard or the rule list. Evidence memories and project links stay behind, and the old home path in rule text becomes `~`.
