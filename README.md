@@ -4,6 +4,10 @@
 
 내 컴퓨터와 내 결정의 온톨로지 — 프로젝트 지도 · 공통 규칙 · 결정 · 모범 사례를 한 곳에서 보고, 에이전트와 함께 키워 가는 로컬 앱<br>*An ontology of my machine and my decisions — project map, shared rules, decisions and exemplars, grown together with coding agents. Local-first.*
 
+<img src="assets/screenshots/map.png" alt="Akasha 프로젝트 지도 — 가운데 공통 규칙, 둘레에 프로젝트와 메모리가 시간순 나이테로 놓인다 / Akasha project map" width="900">
+
+<sub>화면은 가상의 샘플 데이터 · Screens use fictional sample data</sub>
+
 </div>
 
 ## 왜
@@ -28,6 +32,11 @@
 - **근거 보기:** 규칙마다 출처 메모리 본문을 서랍에서 바로 읽는다(메모리는 읽기만).
 - **PC 옮기기:** 승인한 전역 규칙만 파일 하나로 내보내고 새 PC에서 미리 보고 가져온다.
 
+| 규칙과 그 뿌리 | 근거 메모리 | 결정 대기열 |
+|---|---|---|
+| ![규칙을 누르면 근거가 된 세 저장소의 메모리만 남는다](assets/screenshots/rule.png) | ![메모리 본문과, 다른 폴더에도 같은 내용이 있다는 안내](assets/screenshots/memory.png) | ![두 저장소에서 반복된 후보를 골라 한꺼번에 승격](assets/screenshots/queue.png) |
+| 세 저장소에서 따로 나온 교훈이 규칙 하나로 | 메모리는 읽기만 — 같은 내용이 다른 폴더에도 있으면 알려 준다 | 에이전트가 올린 후보를 사람이 승격·한정·폐기 |
+
 ## 개발
 
 - core·CLI: `cargo test --workspace` · `cargo build --release -p akasha-cli`
@@ -35,6 +44,7 @@
 - zip 배포본: `powershell -NoProfile -ExecutionPolicy Bypass -File packaging\pack-zip.ps1` → `release\`
 
 - 오픈소스 고지 다시 만들기(`src/`): `npm run notices` → `THIRD-PARTY-NOTICES.md`
+- README 스크린샷 다시 찍기(`src/`, 앱 빌드 후): `npm run screenshots` → `assets/screenshots/` (가상 샘플 데이터, 실제 `~/.claude` 는 안 읽음)
 
 ## 라이선스
 
@@ -70,6 +80,11 @@ Rules learned across projects end up scattered per session and folder, so it is 
 - **Evidence:** read the source memory behind each rule in a side drawer (memories are only read).
 - **Moving PCs:** export only your approved global rules to one file, then preview and import them on the new PC.
 
+| A rule and its roots | Evidence memory | Decision queue |
+|---|---|---|
+| ![Selecting a rule leaves only the memories from three repositories it came from](assets/screenshots/rule.png) | ![A memory body, with a note that another folder says the same](assets/screenshots/memory.png) | ![Candidates repeated in two repositories, picked and promoted together](assets/screenshots/queue.png) |
+| Lessons found separately in three repositories become one rule | Memories are only read; Akasha tells you when another folder says the same | You promote, scope or retire what agents propose |
+
 ## Development
 
 - core/CLI: `cargo test --workspace` · `cargo build --release -p akasha-cli`
@@ -77,6 +92,7 @@ Rules learned across projects end up scattered per session and folder, so it is 
 - zip package: `powershell -NoProfile -ExecutionPolicy Bypass -File packaging\pack-zip.ps1` → `release\`
 
 - regenerate open-source notices (`src/`): `npm run notices` → `THIRD-PARTY-NOTICES.md`
+- retake README screenshots (`src/`, after building the app): `npm run screenshots` → `assets/screenshots/` (fictional sample data; your real `~/.claude` is not read)
 
 ## License
 
