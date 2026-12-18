@@ -1,0 +1,22 @@
+[package]
+name = "akasha-app"
+description = "Akasha — 내 컴퓨터와 내 결정의 온톨로지 뷰어"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+# 패키지 이름 akasha-app: CLI(akasha.exe)와 실행 파일 이름이 겹치지 않게. `_lib` 접미는 cargo#8519
+name = "akasha_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+akasha-core = { path = "../../crates/akasha-core" }
+tauri = { version = "2", features = [] }
+serde.workspace = true
+serde_json.workspace = true
+notify = "8"

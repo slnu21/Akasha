@@ -1,0 +1,10 @@
+{
+  "id": "X-01",
+  "type": "exemplar",
+  "title": "md-reader 「Manuscript」 화면",
+  "project": "p-md-reader",
+  "location": { "screen": "문서 읽기 화면" },
+  "demonstrates": ["R-UI-001", "R-UI-003"],
+  "evidence": ["mem:Workspace-claude-md-reader/ui-design-direction"],
+  "created": { "by": "user", "at": "2026-11-28T09:06:00+09:00" }
+}

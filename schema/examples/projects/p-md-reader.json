@@ -1,0 +1,15 @@
+{
+  "id": "p-md-reader",
+  "type": "project",
+  "name": "md-reader",
+  "path": "C:\\Users\\<user>\\Documents\\Workspace\\claude\\md-reader",
+  "scan": {
+    "at": "2026-11-27T23:00:00+09:00",
+    "stack": ["tauri", "react"],
+    "git": { "branch": "main", "firstCommit": "2026-06-30", "lastCommit": "2026-11-17", "commits": 284 },
+    "hasTasks": true,
+    "memoryDirs": ["Workspace-claude-md-reader"]
+  },
+  "rating": { "ui": "exemplary", "reason": "승인된 「Manuscript」 시각 방향", "by": "user", "at": "2026-11-28T09:05:00+09:00" },
+  "atlasId": 27
+}

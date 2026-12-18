@@ -1,0 +1,9 @@
+{
+  "id": "D-01",
+  "type": "decision",
+  "title": "오프라인·로컬 우선",
+  "rationale": "개인 데이터는 내 PC 밖으로 나가지 않는다",
+  "status": "active",
+  "affects": ["p-atlas", "p-spendlens", "p-teum", "p-akasha"],
+  "decided": { "by": "user", "at": "2026-05-11T00:00:00+09:00" }
+}

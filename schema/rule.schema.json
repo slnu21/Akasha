@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schema/rule.schema.json",
+  "title": "Rule — 프로젝트를 거치며 걸러진 규칙",
+  "description": "knowledge/rules/<id>.json 한 파일에 하나. 에이전트는 status=candidate 로만 만들 수 있고, 승격·폐기는 사람(앱)이 한다.",
+  "type": "object",
+  "required": ["id", "type", "title", "domain", "status", "scope", "rationale", "created"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/ruleId" },
+    "type": { "const": "rule" },
+    "title": { "type": "string", "minLength": 4, "maxLength": 160, "description": "한 줄 규칙 문장. 명령형." },
+    "body": { "type": "string", "description": "필요할 때만: 세부 지침(마크다운)." },
+    "domain": { "$ref": "common.schema.json#/$defs/domain" },
+    "status": {
+      "type": "string",
+      "enum": ["candidate", "global", "project", "retired"],
+      "description": "candidate=관찰됨(승인 전) · global=모든 세션 적용 · project=scope.projects 에만 적용 · retired=폐기(기록은 유지)"
+    },
+    "scope": {
+      "type": "object",
+      "required": ["text"],
+      "description": "범위가 없는 규칙은 승격할 수 없다(과잉 일반화 방지).",
+      "properties": {
+        "text": { "type": "string", "minLength": 2, "description": "사람이 읽는 범위. 예: 데스크톱 도구 UI (온보딩 화면 제외)" },
+        "projects": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/projectId" }, "uniqueItems": true },
+        "stacks": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "예: tauri, wpf, godot" }
+      },
+      "additionalProperties": false
+    },
+    "rationale": { "type": "string", "minLength": 2, "description": "왜 — 근거가 된 사건·판단" },
+    "evidence": {
+      "type": "array",
+      "description": "뿌리: 이 규칙이 나온 곳",
+      "items": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "$ref": "common.schema.json#/$defs/anyRef" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "appliesTo": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/projectId" }, "uniqueItems": true, "description": "이 규칙을 따르는(따라야 하는) 프로젝트" },
+    "weakAt": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/projectId" }, "uniqueItems": true, "description": "반례 — 이 규칙이 지켜지지 않는 프로젝트" },
+    "exemplars": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/exemplarId" }, "uniqueItems": true },
+    "supersedes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ruleId" }, "uniqueItems": true },
+    "created": { "$ref": "common.schema.json#/$defs/stamp" },
+    "approved": { "$ref": "common.schema.json#/$defs/stamp", "description": "global/project 로 승격한 사람. by 는 반드시 user." },
+    "updated": { "$ref": "common.schema.json#/$defs/stamp" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["global", "project"] } } },
+      "then": { "required": ["approved"], "properties": { "approved": { "properties": { "by": { "const": "user" } } } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "project" } } },
+      "then": { "properties": { "scope": { "required": ["projects"], "properties": { "projects": { "minItems": 1 } } } } }
+    }
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schema/event.schema.json",
+  "title": "Event — knowledge/events.jsonl 한 줄",
+  "description": "추가만 하는 변경 기록. 타임라인(성장 재생)과 '누가 언제 무엇을' 추적의 원천. 엔티티 파일이 현재 상태, 이벤트가 이력.",
+  "type": "object",
+  "required": ["ts", "actor", "op", "target"],
+  "properties": {
+    "ts": { "$ref": "common.schema.json#/$defs/isoDateTime" },
+    "actor": { "$ref": "common.schema.json#/$defs/actor" },
+    "op": {
+      "type": "string",
+      "enum": ["create", "update", "propose", "promote", "retire", "rate", "link", "unlink", "conflict-open", "conflict-resolve", "scan"]
+    },
+    "target": { "$ref": "common.schema.json#/$defs/anyRef" },
+    "summary": { "type": "string", "maxLength": 200 },
+    "data": { "type": "object", "description": "op별 부가 정보(변경 전후 값 등)" }
+  },
+  "additionalProperties": false
+}

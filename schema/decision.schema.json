@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schema/decision.schema.json",
+  "title": "Decision — 여러 프로젝트에 걸친 내 결정",
+  "description": "knowledge/decisions/<id>.json. 규칙보다 상위의 방향(예: 오프라인·로컬 우선). 사람만 만든다(에이전트는 제안 메모만).",
+  "type": "object",
+  "required": ["id", "type", "title", "rationale", "status", "decided"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/decisionId" },
+    "type": { "const": "decision" },
+    "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+    "rationale": { "type": "string", "minLength": 2 },
+    "status": { "type": "string", "enum": ["active", "superseded"] },
+    "supersededBy": { "$ref": "common.schema.json#/$defs/decisionId" },
+    "affects": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/projectId" }, "uniqueItems": true },
+    "justifies": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ruleId" }, "uniqueItems": true },
+    "decided": { "$ref": "common.schema.json#/$defs/stamp" }
+  },
+  "allOf": [{ "if": { "properties": { "status": { "const": "superseded" } } }, "then": { "required": ["supersededBy"] } }],
+  "additionalProperties": false
+}

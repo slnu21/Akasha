@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schema/project.schema.json",
+  "title": "Project — 이 PC의 작업 폴더 하나",
+  "description": "knowledge/projects/<id>.json. scan 블록은 스캐너만 덮어쓰고, 그 밖의 필드(평가·메모)는 스캐너가 절대 건드리지 않는다.",
+  "type": "object",
+  "required": ["id", "type", "name", "path", "scan"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/projectId" },
+    "type": { "const": "project" },
+    "name": { "type": "string", "minLength": 1, "description": "표시 이름(제품명). 폴더명과 다를 수 있음. 예: OrbitDock 폴더의 제품명 Pulsar" },
+    "path": { "type": "string", "minLength": 3, "description": "절대 경로" },
+    "aliases": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "scan": {
+      "type": "object",
+      "description": "스캐너 생성 영역(손으로 고치지 않음)",
+      "required": ["at"],
+      "properties": {
+        "at": { "$ref": "common.schema.json#/$defs/isoDateTime" },
+        "stack": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "감지된 스택 표식. 예: tauri, react, dotnet, wpf, godot, python, jekyll, expo" },
+        "git": {
+          "type": "object",
+          "properties": {
+            "remote": { "type": "string" },
+            "branch": { "type": "string" },
+            "firstCommit": { "$ref": "common.schema.json#/$defs/isoDate" },
+            "lastCommit": { "$ref": "common.schema.json#/$defs/isoDate" },
+            "commits": { "type": "integer", "minimum": 0 },
+            "worktrees": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "hasTasks": { "type": "boolean", "description": "docs/TASKS.md 존재" },
+        "memoryDirs": { "type": "array", "items": { "type": "string" }, "description": "이 프로젝트 경로에 대응하는 ~/.claude/projects 하위 폴더 키" },
+        "missing": { "type": "boolean", "description": "경로가 사라짐(삭제·이동). 항목은 지우지 않고 표시만." }
+      },
+      "additionalProperties": false
+    },
+    "rating": {
+      "type": "object",
+      "description": "사람만 기록. UI 품질 평가와 이유.",
+      "required": ["ui", "by", "at"],
+      "properties": {
+        "ui": { "type": "string", "enum": ["exemplary", "ok", "problem"] },
+        "reason": { "type": "string" },
+        "by": { "const": "user" },
+        "at": { "$ref": "common.schema.json#/$defs/isoDateTime" }
+      },
+      "additionalProperties": false
+    },
+    "atlasId": { "type": "integer", "minimum": 1 },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": false
+}

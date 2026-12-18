@@ -1,0 +1,137 @@
+// THIRD-PARTY-NOTICES 만들기 — 순수 함수(파일·프로세스는 notices.mjs 가). 새 도구 없이 package-lock.json 과 `cargo metadata` 만 쓴다.
+// 배포물에 들어가는 것만: npm 은 런타임 의존(devDependencies 제외)의 닫힘, Rust 는 일반 의존(dev·build 제외)의 닫힘.
+// (Cairn 의 생성기를 옮겨 옴 — Akasha 는 Cargo 가상 워크스페이스라 루트가 여러 개이고, 글꼴을 함께 싣는다.)
+
+/** package-lock(v2/v3) → 런타임 의존 패키지(이름순) */
+export function npmRuntime(lock) {
+  const pk = lock.packages ?? {};
+  const out = new Map();
+  const queue = Object.keys(pk[""]?.dependencies ?? {}).map((name) => ({ name, from: "" }));
+  while (queue.length) {
+    const { name, from } = queue.shift();
+    // 중첩 node_modules 부터 위로 — npm 의 해석 순서
+    let path = null;
+    for (let base = from; ; base = base.includes("/node_modules/") ? base.slice(0, base.lastIndexOf("/node_modules/")) : "") {
+      const p = `${base ? `${base}/` : ""}node_modules/${name}`;
+      if (pk[p]) {
+        path = p;
+        break;
+      }
+      if (!base) break;
+    }
+    if (!path || out.has(path)) continue;
+    const e = pk[path];
+    out.set(path, { name, version: e.version, license: e.license ?? "UNKNOWN", path });
+    for (const d of Object.keys(e.dependencies ?? {})) queue.push({ name: d, from: path });
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+}
+
+/**
+ * `cargo metadata --format-version 1` → 루트에서 일반 의존으로 닿는 크레이트(이름순).
+ * 루트 = resolve.root, 없으면(가상 워크스페이스) workspace_members 전부. 워크스페이스 자신의 크레이트는 뺀다.
+ */
+export function cargoRuntime(meta) {
+  const nodes = new Map(meta.resolve.nodes.map((n) => [n.id, n]));
+  const pkgs = new Map(meta.packages.map((p) => [p.id, p]));
+  const roots = meta.resolve.root ? [meta.resolve.root] : [...(meta.workspace_members ?? [])];
+  const own = new Set([...roots, ...(meta.workspace_members ?? [])]);
+  const seen = new Set(roots);
+  const queue = [...roots];
+  while (queue.length) {
+    const n = nodes.get(queue.shift());
+    for (const d of n?.deps ?? []) {
+      const normal = (d.dep_kinds ?? [{ kind: null }]).some((k) => k.kind === null);
+      if (!normal || seen.has(d.pkg)) continue;
+      seen.add(d.pkg);
+      queue.push(d.pkg);
+    }
+  }
+  return [...seen]
+    .filter((id) => !own.has(id))
+    .map((id) => pkgs.get(id))
+    .filter(Boolean)
+    .map((p) => ({ name: p.name, version: p.version, license: p.license ?? (p.license_file ? `see ${p.license_file}` : "UNKNOWN"), dir: p.manifest_path.replace(/[\\/]Cargo\.toml$/, "") }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+}
+
+/** 라이선스 전문 파일 이름 */
+export const isLicenseFile = (f) => /^(licen[sc]e|copying|notice|copyright)([-._].*)?$/i.test(f) && !/\.(rs|js|ts|json|toml|html)$/i.test(f);
+
+/** 카피레프트(배포 의무가 있는) 라이선스만으로 된 것 — "A OR B" 에서 하나라도 permissive 면 통과 */
+const PERMISSIVE = /^(MIT|MIT-0|Apache-2\.0|Apache-2\.0 WITH LLVM-exception|BSD-2-Clause|BSD-3-Clause|ISC|Zlib|Unicode-3\.0|Unicode-DFS-2016|0BSD|CC0-1\.0|BSL-1\.0|Unlicense|MPL-2\.0|OFL-1\.1)$/;
+export function nonPermissive(license) {
+  const alts = String(license)
+    .replace(/[()]/g, "")
+    .split(/\s+OR\s+|\//)
+    .map((s) => s.trim());
+  // AND 로 묶인 것은 모두 permissive 여야 한다
+  return !alts.some((alt) => alt.split(/\s+AND\s+/).every((x) => PERMISSIVE.test(x.trim())));
+}
+
+/** MPL-2.0 처럼 파일 단위 약한 카피레프트로만 쓸 수 있는 것 — 고지에 따로 적는다 */
+export function weakCopyleft(license) {
+  const alts = String(license).replace(/[()]/g, "").split(/\s+OR\s+|\//).map((s) => s.trim());
+  return !alts.some((alt) => alt.split(/\s+AND\s+/).every((x) => PERMISSIVE.test(x.trim()) && !/^MPL/.test(x.trim())));
+}
+
+const table = (rows) => ["| 이름 / Name | 버전 / Version | 라이선스 / License |", "|---|---|---|", ...rows.map((r) => `| ${r.name} | ${r.version} | ${r.license} |`)].join("\n");
+
+/**
+ * 고지 문서. texts: 패키지 키("npm:이름@버전"·"cargo:이름@버전"·"font:이름") → [{ file, text }].
+ * fonts: 앱에 함께 싣는 글꼴 [{ name, license }]. 같은 전문은 한 번만 싣고 그것을 쓰는 구성 요소를 모아 적는다.
+ */
+export function renderNotices({ npm, cargo, fonts = [], texts }) {
+  const groups = new Map();
+  const missing = [];
+  const entries = [
+    ...npm.map((p) => [`npm:${p.name}@${p.version}`, `${p.name} ${p.version}`, p]),
+    ...cargo.map((p) => [`cargo:${p.name}@${p.version}`, `${p.name} ${p.version}`, p]),
+    ...fonts.map((f) => [`font:${f.name}`, f.name, f]),
+  ];
+  for (const [key, label, p] of entries) {
+    const ts = texts[key] ?? [];
+    if (!ts.length) missing.push(`${label} (${p.license})`);
+    for (const t of ts) {
+      const body = t.text.replace(/\r\n/g, "\n").trim();
+      if (!groups.has(body)) groups.set(body, []);
+      groups.get(body).push(label);
+    }
+  }
+  const out = [
+    "# Third-Party Notices — Akasha",
+    "",
+    "Akasha 배포물(앱 `akasha-app.exe` · CLI `akasha.exe`)에 들어가는 오픈소스 구성 요소와 그 라이선스입니다. `npm run notices` 로 만듭니다(직접 고치지 마세요).",
+    "These are the open-source components shipped in Akasha (app `akasha-app.exe`, CLI `akasha.exe`) and their licenses. Generated by `npm run notices` — do not edit by hand.",
+    "",
+    "앱과 CLI 는 같은 Rust core 를 쓰므로 Rust 표 하나에 함께 적습니다. CLI 에는 화면(npm)·글꼴이 들어가지 않습니다.",
+    "The app and the CLI share one Rust core, so both are covered by the single Rust table. The CLI contains no frontend (npm) code or fonts.",
+    "",
+    `## 화면 (npm, 런타임 ${npm.length}개) / Frontend (npm, runtime)`,
+    "",
+    table(npm),
+    "",
+    `## 앱·CLI (Rust, 간접 의존 포함 ${cargo.length}개) / App and CLI (Rust, including transitive)`,
+    "",
+    table(cargo),
+    "",
+  ];
+  if (fonts.length) out.push(`## 글꼴 (${fonts.length}개, 앱에 내장) / Fonts (bundled in the app)`, "", table(fonts.map((f) => ({ name: f.name, version: f.version ?? "-", license: f.license }))), "");
+  const weak = [...npm, ...cargo].filter((p) => weakCopyleft(p.license));
+  if (weak.length)
+    out.push(
+      "## MPL-2.0 구성 요소 / MPL-2.0 components",
+      "",
+      "아래 구성 요소는 MPL-2.0(파일 단위 약한 카피레프트)이며, 수정하지 않고 그대로 사용합니다. 소스 코드는 crates.io 의 각 패키지에서 받을 수 있습니다.",
+      "These components are under MPL-2.0 (file-level weak copyleft) and are used unmodified. Their source is available from each package on crates.io.",
+      "",
+      ...weak.map((p) => `- ${p.name} ${p.version} — https://crates.io/crates/${p.name}/${p.version}`),
+      "",
+    );
+  out.push("## 라이선스 전문 / License texts", "");
+  for (const [body, users] of groups) {
+    out.push(`### ${users.length > 6 ? `${users.slice(0, 6).join(", ")} 외 ${users.length - 6}개` : users.join(", ")}`, "", "<details><summary>전문 / Full text</summary>", "", "```text", body, "```", "", "</details>", "");
+  }
+  if (missing.length) out.push("## 전문 파일이 없는 패키지 / Packages without a license file", "", "아래는 패키지에 전문 파일이 없어 라이선스 이름(SPDX)만 적습니다. 표준 전문은 https://spdx.org/licenses/ 에 있습니다. / Only the SPDX identifier is available for these; standard texts are at https://spdx.org/licenses/.", "", ...missing.map((m) => `- ${m}`), "");
+  return out.join("\n");
+}

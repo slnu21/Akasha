@@ -1,0 +1,18 @@
+{
+  "id": "C-01",
+  "type": "conflict",
+  "topic": "소스 편집에 셸 heredoc·python을 써도 되는가",
+  "members": [
+    { "ref": "mem:Workspace-claude-md-reader/powershell-file-encoding-hazard", "claim": "대량 편집·정규식 치환은 Bash+python으로 해도 안전. 위험한 건 PowerShell 왕복뿐." },
+    { "ref": "mem:Workspace-claude-todo-md/windows-python-file-edits", "claim": "Edit 도구가 먼저. heredoc 파이썬 치환으로 줄끝과 이스케이프가 두 번 깨졌다." },
+    { "ref": "mem:Workspace-claude-Trailmark/bash-heredoc-backslash", "claim": "heredoc은 백슬래시가 한 겹 벗겨진다. 코드·문서는 Write/Edit로." }
+  ],
+  "status": "resolved",
+  "proposal": {
+    "text": "소스 편집은 Edit 도구가 기본. 백슬래시·이스케이프가 없는 대량 치환만 스크립트 파일(Write로 작성)로 돌리고, PowerShell로 파일을 왕복시키지 않는다.",
+    "scope": "이 PC의 모든 세션",
+    "by": "agent:seed"
+  },
+  "resolution": { "kind": "rule", "rules": ["R-ENV-005"], "by": "user", "at": "2026-11-28T09:10:00+09:00" },
+  "created": { "by": "agent:seed", "at": "2026-11-27T23:50:00+09:00" }
+}

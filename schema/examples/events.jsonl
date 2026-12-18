@@ -1,0 +1,3 @@
+{"ts":"2026-11-27T23:50:00+09:00","actor":"agent:seed","op":"conflict-open","target":"C-01","summary":"heredoc 편집 안전성 권고가 메모리 3곳에서 엇갈림"}
+{"ts":"2026-11-28T09:00:00+09:00","actor":"user","op":"promote","target":"R-GIT-001","summary":"후보 → 전역"}
+{"ts":"2026-11-28T09:10:00+09:00","actor":"user","op":"conflict-resolve","target":"C-01","summary":"해소안으로 R-ENV-005 생성","data":{"kind":"rule","rules":["R-ENV-005"]}}

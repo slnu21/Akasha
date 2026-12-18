@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akasha.local/schema/conflict.schema.json",
+  "title": "Conflict — 같은 상황에 엇갈린 권고를 하는 기록 묶음",
+  "description": "knowledge/conflicts/<id>.json. 에이전트가 발견·제안(open)하고, 해소(resolved/dismissed)는 사람이 한다. 원본 메모리는 고치지 않는다.",
+  "type": "object",
+  "required": ["id", "type", "topic", "members", "status", "created"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/conflictId" },
+    "type": { "const": "conflict" },
+    "topic": { "type": "string", "minLength": 4, "description": "무엇에 대한 충돌인가 — 질문 형태 권장. 예: 소스 편집에 셸 heredoc·python을 써도 되는가" },
+    "members": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["ref", "claim"],
+        "properties": {
+          "ref": { "$ref": "common.schema.json#/$defs/anyRef" },
+          "claim": { "type": "string", "minLength": 2, "description": "이 기록이 주장하는 바를 한두 문장으로" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+    "proposal": {
+      "type": "object",
+      "description": "해소안 초안(보통 에이전트가 작성). 사람이 고쳐 쓸 수 있다.",
+      "required": ["text", "by"],
+      "properties": {
+        "text": { "type": "string", "minLength": 4 },
+        "scope": { "type": "string" },
+        "by": { "$ref": "common.schema.json#/$defs/actor" }
+      },
+      "additionalProperties": false
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["kind", "by", "at"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["rule", "adopt-one", "split-scope", "dismiss"],
+          "description": "rule=해소안으로 새 규칙 · adopt-one=한쪽 주장만 채택 · split-scope=조건별로 둘 다 맞음(규칙 여러 개) · dismiss=충돌 아님"
+        },
+        "rules": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ruleId" }, "description": "해소 결과로 생긴/지정된 규칙" },
+        "adopted": { "$ref": "common.schema.json#/$defs/anyRef", "description": "adopt-one 일 때 채택한 기록" },
+        "note": { "type": "string" },
+        "by": { "const": "user" },
+        "at": { "$ref": "common.schema.json#/$defs/isoDateTime" }
+      },
+      "additionalProperties": false
+    },
+    "created": { "$ref": "common.schema.json#/$defs/stamp" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["resolved", "dismissed"] } } }, "then": { "required": ["resolution"] } }
+  ],
+  "additionalProperties": false
+}

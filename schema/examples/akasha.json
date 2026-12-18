@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "scanRoots": ["C:\\Users\\<user>\\Documents\\Workspace\\claude", "C:\\Users\\<user>\\Documents\\Workspace\\start"],
+  "scanExclude": [".worktrees", ".venvs", "_idea-review", "_tools"],
+  "memoryRoot": "C:\\Users\\<user>\\.claude\\projects",
+  "digest": { "rulesFile": "C:\\Users\\<user>\\.claude\\akasha\\RULES.md", "skillDir": "C:\\Users\\<user>\\.claude\\skills" }
+}

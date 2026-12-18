@@ -1,0 +1,31 @@
+# === 하네스 로컬 컨텍스트 ===
+.claude/
+CLAUDE.md
+.worktrees/
+.atlas/
+
+# === node / vite ===
+node_modules/
+dist/
+.vite/
+
+# === rust / tauri ===
+/target/
+src/src-tauri/target/
+src/src-tauri/gen/
+
+# === 배포 ===
+*.msix
+*.zip
+release/
+
+# === IDE / OS ===
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# === 작업 문서(설계·ADR·데브로그·TASKS·목업) — 공개 저장소라 로컬 전용 ===
+# 끝에 / 를 붙이지 않는다: docs 가 다른 곳을 가리키는 연결(정션)이어도 걸리게.
+/docs

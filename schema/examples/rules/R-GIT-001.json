@@ -1,0 +1,12 @@
+{
+  "id": "R-GIT-001",
+  "type": "rule",
+  "title": "커밋 성공을 확인한 뒤에만 머지·worktree 삭제",
+  "domain": "git",
+  "status": "global",
+  "scope": { "text": "모든 저장소" },
+  "rationale": "add 실패를 확인하지 않은 worktree remove --force 가 미커밋 작업을 지웠다(2026-10-31 Tilebound)",
+  "evidence": [{ "ref": "mem:Workspace-claude/guard-merge-after-commit" }],
+  "created": { "by": "agent:seed", "at": "2026-11-27T23:50:00+09:00" },
+  "approved": { "by": "user", "at": "2026-11-28T09:00:00+09:00" }
+}

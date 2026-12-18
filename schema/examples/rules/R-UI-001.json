@@ -1,0 +1,14 @@
+{
+  "id": "R-UI-001",
+  "type": "rule",
+  "title": "설명은 나열하지 말고 ?에 숨긴다",
+  "domain": "ui",
+  "status": "candidate",
+  "scope": { "text": "데스크톱 도구 UI (온보딩·첫 실행 화면 제외)", "stacks": ["tauri", "wpf"] },
+  "rationale": "한 시야의 밀도를 낮춰 주 작업에 집중하게 한다",
+  "evidence": [{ "ref": "p-md-reader", "note": "승인된 Manuscript 화면에서 관찰" }],
+  "appliesTo": ["p-md-reader", "p-spendlens", "p-archyscape"],
+  "weakAt": ["p-tilebound"],
+  "exemplars": ["X-01"],
+  "created": { "by": "user", "at": "2026-11-27T22:40:00+09:00" }
+}
